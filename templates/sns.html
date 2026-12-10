@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar with context %}
+{% block title %}MediSphere · Sistema Nacional de Salud{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Integración · Sistema Nacional de Salud') }}
+  <main class="main pad stack">
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <div class="card pad-sm sns-card">
+      <div class="row-between"><h3>Servicio web SNS</h3>
+        <span class="tag {{ 'tag-green' if is_online else 'tag-amber' }}">{{ 'Conectado' if is_online else 'Sin conexión' }}</span></div>
+      <p class="xs gray">Simulación académica de integración mediante servicios (API REST). No se envía información real.</p>
+      <p class="line">{{ icon('globe', 'w-4') }} <span class="mono xs">POST {{ url }}/sincronizar</span></p>
+      <p class="line">{{ icon('lock', 'w-4') }} <span class="mono xs">X-API-Key: ••••••••••••</span> · formato JSON</p>
+      <p class="line">{{ icon('box', 'w-4') }} Elementos a sincronizar: <b>{{ n_items }}</b>{% if queued %} · En cola: <b>{{ queued }}</b>{% endif %}</p>
+      <form method="post" action="{{ url_for('sns_sync') }}"><button class="btn btn-blue btn-block btn-lg" type="submit">{{ icon('refresh-cw', 'w-5') }} Sincronizar inventario con el SNS</button></form>
+      {% if not is_online %}<p class="xs gray">Modo sin conexión: la sincronización se guarda en cola y se envía al reconectar.</p>{% endif %}
+    </div>
+
+    {% if last %}
+    <div class="card pad-sm">
+      <h3>Última respuesta · folio {{ last.folio }}</h3>
+      <p class="xs gray">{{ last.fecha|fmt_dt }} · {{ last.registros }} registros · {{ last.latencia_ms }} ms</p>
+      <div class="json-title">{{ icon('file-json', 'w-4') }} Respuesta (JSON)</div>
+      <pre class="json new">{{ last.response_json }}</pre>
+      <div class="json-title">{{ icon('file-json', 'w-4') }} Solicitud enviada (JSON)</div>
+      <pre class="json new sns-req">{{ last.request_json }}</pre>
+    </div>
+    {% endif %}
+
+    <h3 class="sec-title">Historial de sincronizaciones</h3>
+    {% if not hist %}<div class="empty"><div class="circle c-gray">{{ icon('refresh-cw', 'w-8') }}</div><h3>Sin sincronizaciones</h3></div>{% endif %}
+    {% for h in hist %}
+    <div class="card pad-sm"><div class="row-between"><b class="mono xs">{{ h.folio or 'Pendiente de envío' }}</b>
+      <span class="tag {{ 'tag-amber' if h.estado == 'en cola' else 'tag-green' }}">{{ h.estado }}</span></div>
+      <p class="xs gray">{{ h.fecha|fmt_dt }} · {{ h.registros }} registros · @{{ h.usuario }}</p></div>
+    {% endfor %}
+  </main>
+</div>
+{% endblock %}

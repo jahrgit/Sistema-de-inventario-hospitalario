@@ -1,0 +1,13 @@
+<div class="scan-area" id="scan-area">
+  <div id="scan-idle" class="scan-idle">
+    <div class="scan-cam">{{ icon('camera', 'w-8') }}</div>
+    <p class="b">Escanear Código QR</p>
+    <p class="xs c-blue-600">Toque para abrir la cámara</p>
+  </div>
+  <div id="scan-live" class="scan-live" hidden>
+    <video id="scan-video" playsinline muted></video>
+    <div class="frame"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="laser pulse"></div></div>
+    <button type="button" class="scan-close" id="scan-close">{{ icon('x', 'w-5') }}</button>
+  </div>
+</div>
+<p class="xs scan-msg" id="scan-msg" hidden></p>

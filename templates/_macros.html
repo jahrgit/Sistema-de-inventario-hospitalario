@@ -1,0 +1,59 @@
+{% macro side() %}
+<aside class="sidebar">
+  <div class="sb-user">
+    <b>{{ user.name }}</b>
+    <span>{{ ROLES[user.role] }}</span>
+    <span class="sb-loc">{{ icon('map-pin', 'w-4') }} {{ user.provincia }}{% if user.departamentos %} · {{ user.departamentos|join(', ') }}{% endif %}</span>
+  </div>
+  <p class="sb-cap">Menú</p>
+  <a class="sb-link {{ 'active' if active_ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">{{ icon('house', 'w-5') }}<span>Inicio</span></a>
+  {% for ep, ic, color, label in menu %}
+  <a class="sb-link {{ 'active' if active_ep == ep }}" href="{{ url_for(ep) }}">{{ icon(ic, 'w-5') }}<span>{{ label|replace('<br>', ' ') }}</span>{% if ep == 'alertas' and alert_n %}<em class="sb-count">{{ alert_n }}</em>{% endif %}</a>
+  {% endfor %}
+  <div class="sb-foot">
+    <span class="sb-status {{ 'on' if is_online else 'off' }}">{{ 'Online' if is_online else 'Offline (modo local)' }}</span>
+    <a class="sb-link" href="{{ url_for('logout') }}">{{ icon('log-out', 'w-5') }}<span>Cerrar sesión</span></a>
+  </div>
+</aside>
+{% endmacro %}
+
+{% macro topbar(title, bg='', back=True, to=None, label='Menú', with_side=True) %}
+{% if with_side %}{{ side() }}{% endif %}
+<header class="topbar">
+  {% if back %}<a class="back" href="{{ to or url_for('dashboard') }}" title="{{ label }}">{{ icon('arrow-left', 'w-5') }}<span class="back-t">{{ label }}</span></a>{% endif %}
+  <h1 class="grow">{{ title }}</h1>
+</header>
+{% endmacro %}
+
+{% macro nav(active='inicio') %}
+<nav class="bottom-nav">
+  <a class="{{ 'active' if active == 'inicio' }}" href="{{ url_for('dashboard') }}">{{ icon('house', 'w-6') }}<span>Inicio</span></a>
+  <a class="{{ 'active' if active == 'alertas' }}" href="{{ url_for('alertas') }}">{{ icon('bell', 'w-6') }}<span>Alertas</span></a>
+  <a class="danger-hover" href="{{ url_for('logout') }}">{{ icon('log-out', 'w-6') }}<span>Salir</span></a>
+</nav>
+{% endmacro %}
+
+{% macro txt(label, name, ic, ph='', type='text', value='', upper=False, req=True) %}
+<label class="cap">{{ label }}</label>
+<div class="field"><span class="field-icon">{{ icon(ic, 'w-5') }}</span>
+  <input name="{{ name }}" type="{{ type }}" placeholder="{{ ph }}" value="{{ value }}" {{ 'required' if req }} {{ 'data-upper' if upper }} autocomplete="off"></div>
+{% endmacro %}
+
+{% macro prov(label='Provincia o comarca', name='provincia', selected='') %}
+<label class="cap">{{ label }}</label>
+<select name="{{ name }}" required><option value="">Seleccione…</option>
+  {% for p in PROVINCIAS %}<option {{ 'selected' if p == selected }}>{{ p }}</option>{% endfor %}</select>
+{% endmacro %}
+
+{% macro dept(label='Departamento', name='departamento', options=None) %}
+<label class="cap">{{ label }}</label>
+<select name="{{ name }}" required><option value="">Seleccione…</option>
+  {% for d in (options or DEPARTAMENTOS) %}<option>{{ d }}</option>{% endfor %}</select>
+{% endmacro %}
+
+{% macro area(label, name, ph='') %}
+<label class="cap">{{ label }}</label>
+<textarea name="{{ name }}" rows="3" placeholder="{{ ph }}" required></textarea>
+{% endmacro %}
+
+{% macro formerror() %}<div class="error-box form-error" hidden></div>{% endmacro %}

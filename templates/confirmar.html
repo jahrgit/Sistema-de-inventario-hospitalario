@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, txt, formerror with context %}
+{% block title %}MediSphere · Confirmar recepción{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Confirmar recepción', to=url_for('alertas'), label='Alertas') }}
+  <main class="main pad stack">
+    <div class="card pad-sm">
+      <span class="cap2">Asignado a {{ item.to_name }}</span>
+      <h3>{{ item.med_name or item.description }}</h3>
+      <p class="xs gray">{{ item.departamento }} · {{ item.provincia }} · llegada {{ item.arrival_date|fmt_d }}</p>
+    </div>
+    <form class="card form" data-ajax action="{{ url_for('confirmar', item_id=item.id) }}" method="post">
+      {{ formerror() }}
+      {{ txt('Su nombre', 'name', 'user', 'Nombre y apellido') }}
+      {{ txt('Nombre de usuario', 'username', 'user', 'Usuario', value=user.username) }}
+      <label class="cap">Escanear QR del producto</label>
+      {% include "_scan.html" %}
+      <div class="field" style="margin-top:10px"><span class="field-icon">{{ icon('qr-code', 'w-5') }}</span>
+        <input name="code" id="code" class="mono" placeholder="Se completa al escanear (Q1, Q2, Q3 o Q4)" data-upper required autocomplete="off"></div>
+      {% include "_qrpreview.html" %}
+      <button type="submit" class="btn btn-blue btn-block btn-lg">{{ icon('send', 'w-5') }} Enviar</button>
+    </form>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='scanner.js') }}"></script>
+<script>mountScanner(document.getElementById('code'));</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, txt, dept, area, formerror with context %}
+{% block title %}MediSphere · Hacer solicitud{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Hacer solicitud de equipos o suministros') }}
+  <main class="main pad">
+    <form class="card form" data-ajax action="{{ url_for('solicitud') }}" method="post">
+      {{ formerror() }}
+      {{ txt('Nombre', 'name', 'user', 'Nombre y apellido') }}
+      {{ txt('Cédula', 'cedula', 'badge-check', 'Ej. 8-123-4567') }}
+      {{ dept('Departamento', 'departamento', user.departamentos) }}
+      {{ txt('Nombre de usuario', 'username', 'user', 'Usuario', value=user.username) }}
+      <label class="cap">¿Solicita medicamentos?</label>
+      <div class="seg" id="med-seg">
+        <label><input type="radio" name="is_med" value="si" required><span>Sí</span></label>
+        <label><input type="radio" name="is_med" value="no"><span>No</span></label>
+      </div>
+      <div id="med-yes" hidden>{{ txt('Nombre del medicamento', 'med_name', 'pill', 'Ej. Paracetamol 500 mg', req=False) }}</div>
+      <div id="med-no" hidden>{{ area('Describa el equipo que solicita', 'description', 'Ej. Electrobisturí portátil') }}</div>
+      <button type="submit" class="btn btn-blue btn-block btn-lg">{{ icon('send', 'w-5') }} Enviar</button>
+    </form>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const yes = document.getElementById('med-yes'), no = document.getElementById('med-no');
+  document.querySelectorAll('[name=is_med]').forEach(r => r.addEventListener('change', () => {
+    const si = document.querySelector('[name=is_med]:checked').value === 'si';
+    yes.hidden = !si; no.hidden = si;
+    yes.querySelector('input').required = si; no.querySelector('textarea').required = !si;
+  }));
+</script>
+{% endblock %}

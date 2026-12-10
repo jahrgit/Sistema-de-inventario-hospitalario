@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar with context %}
+{% block title %}MediSphere · ¿Qué desea hacer?{% endblock %}
+{% block body %}
+<div class="app solo">
+  {{ topbar('¿Qué desea hacer?', to=url_for('identificar'), label='Atrás', with_side=False) }}
+  <main class="main pad stack">
+    <p class="small gray">Bienvenido/a, <b>{{ user.name }}</b>. Elija una acción para comenzar:</p>
+    <a class="card choice" href="{{ url_for('mercancia') }}"><div class="circle c-blue">{{ icon('package-plus', 'w-7') }}</div>
+      <div><h3>Asignar mercancía</h3><p class="xs gray">Escanee el QR: cajas y unidades se registran solas</p></div></a>
+    <a class="card choice" href="{{ url_for('informe') }}"><div class="circle c-emerald">{{ icon('file-text', 'w-7') }}</div>
+      <div><h3>Solicitar informe</h3><p class="xs gray">Pedir un informe a un departamento</p></div></a>
+    <a class="link center" href="{{ url_for('dashboard') }}">Ir al menú principal →</a>
+  </main>
+</div>
+{% endblock %}

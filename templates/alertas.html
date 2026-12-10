@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, nav with context %}
+{% block title %}MediSphere · Alertas{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Alertas del sistema') }}
+  <div class="tabs">
+    {% if user.role == 'salud' %}
+    <a href="{{ url_for('alertas', tab='confirmar') }}" class="{{ 'tab-red' if tab == 'confirmar' }}">Por confirmar {% if d.pendientes %}<span class="badge-red">{{ d.pendientes|length }}</span>{% endif %}</a>
+    <a href="{{ url_for('alertas', tab='informes') }}" class="{{ 'tab-green' if tab == 'informes' }}">Informes {% if d.informes %}<span class="badge-red">{{ d.informes|length }}</span>{% endif %}</a>
+    {% else %}
+    <a href="{{ url_for('alertas', tab='recibidos') }}" class="{{ 'tab-green' if tab == 'recibidos' }}">Recibidos</a>
+    <a href="{{ url_for('alertas', tab='pendientes') }}" class="{{ 'tab-red' if tab == 'pendientes' }}">Pendientes</a>
+    <a href="{{ url_for('alertas', tab='informes') }}" class="{{ 'tab-green' if tab == 'informes' }}">Informes {% set n = d.informes|selectattr('estado', 'equalto', 'enviado')|list|length %}{% if n %}<span class="badge-red">{{ n }}</span>{% endif %}</a>
+    <a href="{{ url_for('alertas', tab='solicitudes') }}" class="{{ 'tab-blue' if tab == 'solicitudes' }}">Solicitudes {% if d.solicitudes %}<span class="badge-red">{{ d.solicitudes|length }}</span>{% endif %}</a>
+    {% endif %}
+  </div>
+
+  <main class="main pad stack lista">
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+
+    {% if user.role == 'salud' and tab == 'confirmar' %}
+      {% if not d.pendientes %}<div class="empty"><div class="circle c-gray">{{ icon('check', 'w-8') }}</div><h3>Todo al día</h3><p>No tiene equipos o suministros por confirmar.</p></div>{% endif %}
+      {% for i in d.pendientes %}
+      <a class="card alert-card warn" href="{{ url_for('confirmar', item_id=i.id) }}">
+        <div class="alert-head"><b class="xs">Nueva asignación · confirmar recepción</b>{{ icon('bell', 'w-4') }}</div>
+        <div class="alert-body"><h3>{{ i.med_name or i.description }}</h3>
+          <p class="line">{{ icon('user', 'w-4') }} Asignado a <b>{{ i.to_name }}</b></p>
+          <p class="line">{{ icon('building-2', 'w-4') }} {{ i.departamento }} · {{ i.arrival_date|fmt_d }}</p>
+          <span class="link xs">Toque para confirmar →</span></div>
+      </a>
+      {% endfor %}
+    {% elif user.role == 'salud' %}
+      {% if not d.informes %}<div class="empty"><div class="circle c-gray">{{ icon('file-text', 'w-8') }}</div><h3>Sin informes solicitados</h3></div>{% endif %}
+      {% for r in d.informes %}
+      <div class="card alert-card info"><div class="alert-head"><b class="xs">Informe solicitado</b>{{ icon('file-text', 'w-4') }}</div>
+        <div class="alert-body"><h3>{{ r.description }}</h3>
+          <p class="line">{{ icon('user', 'w-4') }} Dirigido a <b>{{ r.to_name }}</b> (@{{ r.to_username }})</p>
+          <p class="line">{{ icon('building-2', 'w-4') }} {{ r.departamento }} · {{ r.provincia }}</p>
+          <p class="xs gray">Solicitado por {{ r.from_name }} · {{ r.created|fmt_dt }}</p>
+          {% if r.estado == 'enviado' %}<span class="tag tag-green" style="margin-top:8px">{{ icon('check', 'w-4') }} Enviado al almacén · {{ r.sent_at|fmt_dt }}</span>
+          {% else %}<form method="post" action="{{ url_for('informe_enviar', rep_id=r.id) }}" style="margin-top:10px"><button class="btn btn-blue btn-block" type="submit">{{ icon('send', 'w-5') }} Enviar informe a almacén</button></form>{% endif %}</div></div>
+      {% endfor %}
+    {% elif tab == 'informes' %}
+      {% if not d.informes %}<div class="empty"><div class="circle c-gray">{{ icon('file-text', 'w-8') }}</div><h3>Sin informes</h3><p>Los informes que solicite aparecerán aquí cuando salud los envíe.</p></div>{% endif %}
+      {% for r in d.informes %}
+      <div class="card alert-card {{ 'ok' if r.estado == 'enviado' else 'warn' }}"><div class="alert-head"><b class="xs">{{ 'Informe recibido' if r.estado == 'enviado' else 'Esperando informe' }}</b>{{ icon('file-text', 'w-4') }}</div>
+        <div class="alert-body"><h3>{{ r.description }}</h3>
+          <p class="line">{{ icon('building-2', 'w-4') }} {{ r.departamento }} · {{ r.provincia }} — {{ r.to_name }}</p>
+          {% if r.estado == 'enviado' %}<p class="xs gray">Enviado por {{ r.sent_by }} · {{ r.sent_at|fmt_dt }}</p>
+          {% for x in r.rows %}<div class="rep-row"><b>{{ x.descripcion }}</b> <span class="tag {{ 'tag-green' if x.estado == 'Recibido' else 'tag-amber' }}">{{ x.estado }}</span>
+            <p class="xs gray">Asignado: {{ x.qr_asignado or '—' }} · {{ x.cajas or '—' }} cajas × {{ x.unidad_caja or '—' }} u{% if x.qr_recibido %} · QR recibido {{ x.qr_recibido }}: Cajas {{ x.rec_cajas }} · Unidad por caja {{ x.rec_unidad }}{% endif %}{% if x.recibido_por %} · {{ x.recibido_por }}{% endif %}</p></div>
+          {% else %}<p class="xs gray">Sin elementos en ese departamento.</p>{% endfor %}
+          {% else %}<p class="xs gray">Solicitado {{ r.created|fmt_dt }} · aún sin respuesta de salud.</p>{% endif %}</div></div>
+      {% endfor %}
+    {% elif tab == 'recibidos' %}
+      {% if not d.recibidos %}<div class="empty"><div class="circle c-gray">{{ icon('inbox', 'w-8') }}</div><h3>Sin confirmaciones</h3><p>Aquí verá los equipos y suministros confirmados como recibidos.</p></div>{% endif %}
+      {% for i in d.recibidos %}
+      <div class="card alert-card ok"><div class="alert-head"><b class="xs">Recibido</b><span class="check-green">{{ icon('check', 'w-4') }}</span></div>
+        <div class="alert-body"><h3>{{ i.med_name or i.description }}</h3>
+          <p class="line">{{ icon('user', 'w-4') }} Confirmó <b>{{ i.received_by_name }}</b> (@{{ i.received_by_user }})</p>
+          <p class="line">{{ icon('building-2', 'w-4') }} {{ i.departamento }} · {{ i.provincia }}</p>
+          {% if i.rec_qr %}<p class="line">{{ icon('qr-code', 'w-4') }} QR <b>{{ i.rec_qr }}</b> · Cajas: <b>{{ i.rec_cajas }}</b> · Unidad por caja: <b>{{ i.rec_unidad }}</b></p>{% endif %}
+          <p class="xs gray">{{ i.received_at|fmt_dt }} · {{ i.code }}</p></div></div>
+      {% endfor %}
+    {% elif tab == 'pendientes' %}
+      {% if not d.pendientes %}<div class="empty"><div class="circle c-gray">{{ icon('check', 'w-8') }}</div><h3>Todo confirmado</h3></div>{% endif %}
+      {% for i in d.pendientes %}
+      <div class="card alert-card warn"><div class="alert-head"><b class="xs">Esperando confirmación</b>{{ icon('clock', 'w-4') }}</div>
+        <div class="alert-body"><h3>{{ i.med_name or i.description }}</h3>
+          <p class="line">{{ icon('user', 'w-4') }} Para <b>{{ i.to_name }}</b></p>
+          <p class="line">{{ icon('building-2', 'w-4') }} {{ i.departamento }} · {{ i.provincia }}</p>
+          {% if i.cajas %}<p class="line">{{ icon('box', 'w-4') }} {{ i.qr_key }} · Cajas: <b>{{ i.cajas }}</b> · Unidad por caja: <b>{{ i.unidad_caja }}</b></p>{% endif %}
+          <p class="xs gray">Enviado {{ i.created|fmt_dt }} · {{ i.code }}</p></div></div>
+      {% endfor %}
+    {% else %}
+      {% if not d.solicitudes %}<div class="empty"><div class="circle c-gray">{{ icon('hand-helping', 'w-8') }}</div><h3>Sin solicitudes</h3></div>{% endif %}
+      {% for r in d.solicitudes %}
+      <div class="card alert-card info"><div class="alert-head"><b class="xs">Solicitud de {{ 'medicamento' if r.is_med else 'equipo' }}</b>{{ icon('hand-helping', 'w-4') }}</div>
+        <div class="alert-body"><h3>{{ r.med_name if r.is_med else r.description }}</h3>
+          <p class="line">{{ icon('map-pin', 'w-4') }} <b>{{ r.provincia }}</b> · {{ r.departamento }}</p>
+          <p class="line">{{ icon('user', 'w-4') }} {{ r.name }} · {{ r.cedula }} (@{{ r.username }})</p>
+          <p class="xs gray">{{ r.created|fmt_dt }}</p></div></div>
+      {% endfor %}
+    {% endif %}
+  </main>
+  {{ nav('alertas') }}
+</div>
+{% endblock %}

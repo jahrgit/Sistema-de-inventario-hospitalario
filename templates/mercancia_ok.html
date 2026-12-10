@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar with context %}
+{% block title %}MediSphere · Mercancía asignada{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Mercancía asignada') }}
+  <main class="main pad stack">
+    <div class="card pad center">
+      <div class="modal-icon green" style="margin:0 auto 10px">{{ icon('check', 'w-10') }}</div>
+      <h3>Enviada a {{ item.departamento }} · {{ item.provincia }}</h3>
+      <p class="xs gray">Aparecerá en las alertas de {{ item.to_name }} para confirmar la recepción.</p>
+      <div class="qr-result" style="margin:14px 0;text-align:left"><span class="qr-badge">{{ item.qr_key }}</span>
+        <div class="qr-data"><p><b>Cajas:</b> {{ item.cajas }} &nbsp;·&nbsp; <b>Unidad por caja:</b> {{ item.unidad_caja }}</p>
+        <p class="xs gray">Total: {{ item.cajas * item.unidad_caja }} unidades · registrado automáticamente</p></div></div>
+      <p class="mono b">{{ item.code }}</p>
+      <p class="xs gray">{{ item.description }}</p>
+    </div>
+    <a class="btn btn-blue btn-block" href="{{ url_for('mercancia') }}">Asignar otra mercancía</a>
+    <a class="link center" href="{{ url_for('dashboard') }}">Volver al menú</a>
+  </main>
+</div>
+{% endblock %}

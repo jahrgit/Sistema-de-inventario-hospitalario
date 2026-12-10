@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es" class="{{ 'phone' if view == 'mobile' else 'desk' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MediSphere · Golva{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="stage">
+  <div class="view-switch">
+    <span class="vs-brand wordmark">Medi<b>Sphere</b></span>
+    <div class="vs-toggle">
+      <a href="{{ url_for('set_view', mode='desktop', next=request.full_path) }}" class="{{ 'on' if view != 'mobile' }}">{{ icon('monitor', 'w-4') }} Vista escritorio</a>
+      <a href="{{ url_for('set_view', mode='mobile', next=request.full_path) }}" class="{{ 'on' if view == 'mobile' }}">{{ icon('smartphone', 'w-4') }} Vista móvil</a>
+    </div>
+  </div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="screen">
+{% block body %}{% endblock %}
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

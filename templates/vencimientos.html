@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar with context %}
+{% block title %}MediSphere · Vencimientos{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Alerta de vencimiento') }}
+  <main class="main pad stack lista">
+    <div class="card pad-sm"><h2 class="small b">Criterio de alertas</h2>
+      <div class="legend"><span><i class="dot red-bg"></i> &lt; 30 días o vencido</span><span><i class="dot amber-bg"></i> &lt; 90 días</span><span><i class="dot green-bg"></i> vigente</span></div></div>
+    {% if not rows %}<div class="empty"><div class="circle c-gray">{{ icon('pill', 'w-8') }}</div><h3>Sin medicamentos</h3><p>{{ 'Aquí aparecerán los medicamentos recibidos con su fecha de vencimiento.' if user.role == 'salud' else 'Aquí aparecerán los medicamentos registrados.' }}</p></div>{% endif %}
+    {% for m in rows %}
+    {% set cls = 'crit' if m.days <= 30 else ('warn' if m.days <= 90 else 'good') %}
+    <div class="card alert {{ cls }}">
+      <div class="alert-head"><b class="xs">{{ '¡VENCIDO!' if m.days < 0 else 'Vence en %d días'|format(m.days) }}</b>{{ icon('clock', 'w-4') }}</div>
+      <div class="alert-body"><h3>{{ m.med_name }}</h3>
+        <div class="grid-2 tight">
+          <div><span class="cap2">Fecha de vencimiento</span><span class="b">{{ m.expires|fmt_d }}</span></div>
+          <div><span class="cap2">Código</span><span class="mono b">{{ m.code }}</span></div>
+          <div class="span2"><span class="cap2">Departamento</span><span class="b">{{ m.departamento }} · {{ m.provincia }}</span></div>
+        </div></div>
+    </div>
+    {% endfor %}
+  </main>
+</div>
+{% endblock %}

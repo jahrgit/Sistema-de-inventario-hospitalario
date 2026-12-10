@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prov with context %}
+{% block title %}MediSphere · Iniciar sesión{% endblock %}
+{% block body %}
+<div class="login">
+  <div class="login-box">
+    <div class="login-head">
+      <div class="wordmark wm-xl">Medi<b>Sphere</b></div>
+      <h2>Iniciar sesión</h2>
+      <p>Registro de credenciales</p>
+    </div>
+
+    <div class="login-card">
+      <form method="post" id="login-form">
+        {% if error %}<div class="error-box">{{ icon('shield-alert', 'w-5') }}<span>{{ error }}</span></div>{% endif %}
+
+        <div class="login-cols">
+          <div>
+            <label class="cap">Tipo de personal</label>
+            <div class="role-cards">
+              {% for key, label in ROLES.items() %}
+              <label class="role-card">
+                <input type="radio" name="role" value="{{ key }}" {{ 'checked' if f.get('role') == key }} required>
+                <span>{{ icon('building-2' if key == 'almacen' else 'stethoscope', 'w-6') }}<b>{{ label }}</b></span>
+              </label>
+              {% endfor %}
+            </div>
+            {{ prov('Seleccionar provincia o comarca', 'provincia', f.get('provincia', '')) }}
+          </div>
+          <div>
+            <label class="cap">Usuario</label>
+            <div class="field"><span class="field-icon">{{ icon('user', 'w-5') }}</span>
+              <input name="username" type="text" required placeholder="Ingrese su usuario" value="{{ f.get('username', '') }}" autocomplete="off"></div>
+
+            <label class="cap">Contraseña</label>
+            <div class="field"><span class="field-icon">{{ icon('lock', 'w-5') }}</span>
+              <input id="password" name="password" type="password" required placeholder="••••••••" autocomplete="off">
+              <button type="button" class="field-btn" id="toggle-pass" aria-label="Mostrar contraseña">
+                <span class="eye-on">{{ icon('eye', 'w-5') }}</span><span class="eye-off" hidden>{{ icon('eye-off', 'w-5') }}</span></button></div>
+          </div>
+        </div>
+
+        <div id="dept-box" hidden>
+          <label class="cap">Departamento donde trabaja <span class="hint">(elija de 1 a 3)</span></label>
+          <button type="button" class="dept-toggle" id="dept-toggle" aria-expanded="false">
+            <span id="dept-label">Seleccione departamento(s)</span>{{ icon('chevron-down', 'w-5') }}
+          </button>
+          <div class="dept-panel" id="dept-panel">
+            <div class="dept-grid">
+              {% for d in DEPARTAMENTOS %}
+              <label class="dept"><input type="checkbox" name="departamentos" value="{{ d }}" {{ 'checked' if d in f.getlist('departamentos') }}><span>{{ d }}</span></label>
+              {% endfor %}
+            </div>
+          </div>
+          <p class="xs gray" id="dept-count">0 de 3 seleccionados</p>
+        </div>
+
+        <button type="submit" class="btn btn-blue btn-block btn-lg" id="login-btn" style="margin-top:22px">Ingresar al sistema</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, txt, prov, formerror with context %}
+{% block title %}MediSphere · Administración de usuarios{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Administración de usuarios') }}
+  <main class="main pad stack">
+    {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+    <div class="stats"><div class="stat"><b>{{ total }}</b><span>Usuarios</span></div><div class="stat"><b>{{ activos }}</b><span>Activos</span></div><div class="stat"><b>{{ total - activos }}</b><span>Bloqueados</span></div></div>
+
+    <form class="card form" data-ajax action="{{ url_for('usuario_nuevo') }}" method="post">
+      <h3>Crear usuario</h3>
+      {{ formerror() }}
+      {{ txt('Nombre completo', 'nombre', 'user', 'Nombre y apellido') }}
+      {{ txt('Nombre de usuario', 'username', 'user', 'Usuario de acceso') }}
+      <label class="cap">Perfil</label>
+      <select name="role" id="u-role" required>
+        <option value="almacen">Personal de almacén y administración</option>
+        <option value="salud">Personal de salud o trabajadores sanitarios</option>
+      </select>
+      {{ prov('Provincia o comarca', 'provincia', user.provincia) }}
+      <div id="u-deps" hidden>
+        <label class="cap">Departamentos <span class="hint">(de 1 a 3)</span></label>
+        <div class="chk-grid">{% for d in DEPARTAMENTOS %}<label class="chk"><input type="checkbox" name="departamentos" value="{{ d }}"><span>{{ d }}</span></label>{% endfor %}</div>
+      </div>
+      <button type="submit" class="btn btn-blue btn-block">{{ icon('plus', 'w-5') }} Crear usuario</button>
+    </form>
+
+    <div class="card pad-sm">
+      <h3>Permisos por perfil</h3>
+      <div class="perm-table">
+        <div class="perm-row perm-head"><span>Función</span><span>Almacén</span><span>Salud</span></div>
+        {% for name, a, s in permisos %}<div class="perm-row"><span>{{ name }}</span><span>{{ '✔' if a else '—' }}</span><span>{{ '✔' if s else '—' }}</span></div>{% endfor %}
+      </div>
+    </div>
+
+    <h3 class="sec-title">Usuarios registrados</h3>
+    <div class="lista-users">
+    {% for r in rows %}
+    <div class="card item {{ 'ok' if r.estado == 'activo' else 'wait' }}">
+      <div class="item-head"><span class="mono xs b gray">@{{ r.username }}</span>
+        <span class="tag {{ 'tag-green' if r.estado == 'activo' else 'tag-amber' }}">{{ r.estado|capitalize }}</span></div>
+      <div class="loan-body">
+        <h3>{{ r.nombre }}</h3>
+        <p class="line">{{ icon('badge-check', 'w-4') }} {{ ROLES[r.role] }}</p>
+        <p class="line">{{ icon('map-pin', 'w-4') }} {{ r.provincia }}{% if r.departamentos %} · {{ r.departamentos }}{% endif %}</p>
+        <p class="xs gray">Alta: {{ r.created|fmt_dt }} ({{ r.origen }}){% if r.last_login %} · Último acceso {{ r.last_login|fmt_dt }}{% endif %}</p>
+        {% if r.username != user.username %}
+        <div class="user-actions">
+          <form method="post" action="{{ url_for('usuario_accion', uid=r.id, accion='bloquear' if r.estado == 'activo' else 'activar') }}"><button class="btn btn-outline" type="submit">{{ 'Bloquear' if r.estado == 'activo' else 'Activar' }}</button></form>
+          <form method="post" action="{{ url_for('usuario_accion', uid=r.id, accion='eliminar') }}" onsubmit="return confirm('¿Eliminar este usuario?')"><button class="btn btn-outline" type="submit">Eliminar</button></form>
+        </div>{% else %}<p class="xs c-blue-600">Usuario actual</p>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const role = document.getElementById('u-role'), deps = document.getElementById('u-deps');
+  const boxes = deps.querySelectorAll('input[type=checkbox]');
+  function sync() { deps.hidden = role.value !== 'salud'; }
+  role.addEventListener('change', sync); sync();
+  boxes.forEach(b => b.addEventListener('change', () => {
+    const n = [...boxes].filter(x => x.checked).length;
+    boxes.forEach(x => { if (!x.checked) x.disabled = n >= 3; });
+  }));
+</script>
+{% endblock %}

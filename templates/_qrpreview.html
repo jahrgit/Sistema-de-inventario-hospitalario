@@ -1,0 +1,38 @@
+{# Vista previa de la información del QR (Q1–Q4). Requiere un input #code y el bloque #qr-result #}
+<div class="qr-result" id="qr-result" hidden>
+  <span class="qr-badge" id="qr-key">Q1</span>
+  <div class="qr-data">
+    <p><b>Cajas:</b> <span id="qr-cajas">—</span> &nbsp;·&nbsp; <b>Unidad por caja:</b> <span id="qr-unid">—</span></p>
+    <p class="xs gray">Total: <span id="qr-total">—</span> unidades · se agrega automáticamente al registro</p>
+  </div>
+</div>
+<script>
+(function () {
+  const QR = {{ QR_JS|tojson }};
+  const input = document.getElementById('code'), box = document.getElementById('qr-result'),
+        msg = document.getElementById('scan-msg');
+  function lookup(raw) {
+    const t = String(raw || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    if (QR[t]) return t;
+    for (const k in QR) if (QR[k].match.some(m => t.includes(m))) return k;
+    return null;
+  }
+  function refresh() {
+    const k = lookup(input.value);
+    if (k) {
+      const c = QR[k];
+      document.getElementById('qr-key').textContent = k;
+      document.getElementById('qr-cajas').textContent = c.cajas;
+      document.getElementById('qr-unid').textContent = c.unidad;
+      document.getElementById('qr-total').textContent = c.cajas * c.unidad;
+      box.hidden = false;
+      if (input.value !== k) input.value = k;
+      if (msg) { msg.hidden = false; msg.className = 'xs scan-msg ok'; msg.textContent = 'Código leído correctamente: ' + k; }
+    } else {
+      box.hidden = true;
+      if (msg && input.value.trim().length > 2) { msg.hidden = false; msg.className = 'xs scan-msg bad'; msg.textContent = 'QR no reconocido. Use Q1, Q2, Q3 o Q4.'; }
+    }
+  }
+  input.addEventListener('input', refresh);
+})();
+</script>

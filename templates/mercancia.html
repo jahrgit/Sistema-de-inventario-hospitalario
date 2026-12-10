@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, txt, prov, dept, area, formerror with context %}
+{% block title %}MediSphere · Asignar mercancía{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Asignar mercancía') }}
+  <main class="main pad">
+    <form class="card form" data-ajax action="{{ url_for('mercancia') }}" method="post">
+      {{ formerror() }}
+      <label class="cap">Fecha de llegada</label>
+      <div class="field"><span class="field-icon">{{ icon('calendar-clock', 'w-5') }}</span><input type="date" name="arrival_date" value="{{ hoy }}" required></div>
+      {{ txt('Nombre de a quién va dirigida', 'to_name', 'user', 'Nombre y apellido') }}
+      {{ txt('Cédula', 'to_cedula', 'badge-check', 'Ej. 8-123-4567') }}
+      {{ dept('Departamento') }}
+      {{ prov('Provincia o comarca', 'provincia', user.provincia) }}
+      {{ txt('Nombre de usuario', 'to_username', 'user', 'Usuario del destinatario') }}
+      {{ area('Descripción breve del producto', 'description', 'Ej. Bomba de infusión volumétrica') }}
+
+      <label class="cap">Tipo de producto</label>
+      <select name="tipo" id="tipo" required>
+        <option value="equipo">Equipo médico</option><option value="suministro">Suministro / material</option><option value="medicamento">Medicamento</option>
+      </select>
+      <div id="med-box" hidden>
+        {{ txt('Nombre del medicamento', 'med_name', 'pill', 'Ej. Amoxicilina 500 mg', req=False) }}
+        <label class="cap">Fecha de caducidad</label>
+        <div class="field"><span class="field-icon">{{ icon('calendar-clock', 'w-5') }}</span><input type="date" name="expires"></div>
+      </div>
+
+      <label class="cap">Escanear código QR del producto</label>
+      {% include "_scan.html" %}
+      <div class="field" style="margin-top:10px"><span class="field-icon">{{ icon('qr-code', 'w-5') }}</span>
+        <input name="code" id="code" class="mono" placeholder="Se completa al escanear (Q1, Q2, Q3 o Q4)" data-upper required autocomplete="off"></div>
+      {% include "_qrpreview.html" %}
+
+      <button type="submit" class="btn btn-blue btn-block btn-lg">{{ icon('send', 'w-5') }} Enviar</button>
+    </form>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='scanner.js') }}"></script>
+<script>
+  mountScanner(document.getElementById('code'));
+  const tipo = document.getElementById('tipo'), med = document.getElementById('med-box');
+  tipo.addEventListener('change', () => {
+    const on = tipo.value === 'medicamento'; med.hidden = !on;
+    med.querySelectorAll('input').forEach(i => i.required = on);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, txt, prov, dept, area, formerror with context %}
+{% block title %}MediSphere · Préstamos{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Gestión de préstamos') }}
+  <div class="tabs">
+    <a href="{{ url_for('prestamos', tab='registrar') }}" class="{{ 'tab-blue' if tab == 'registrar' }}">Registrar</a>
+    <a href="{{ url_for('prestamos', tab='activos') }}" class="{{ 'tab-blue' if tab == 'activos' }}">Activos {% if overdue %}<span class="badge-red">{{ overdue }}</span>{% endif %}</a>
+    <a href="{{ url_for('prestamos', tab='historial') }}" class="{{ 'tab-blue' if tab == 'historial' }}">Historial</a>
+  </div>
+  <main class="main pad {{ 'stack lista' if tab != 'registrar' }}">
+    {% if tab == 'registrar' %}
+    <form class="card form" data-ajax action="{{ url_for('prestamo_nuevo') }}" method="post">
+      {{ formerror() }}
+      {% if user.role == 'salud' %}
+      <label class="cap">Enviar préstamo a</label>
+      <select name="to_role" id="to-role"><option value="salud">Personal de salud o trabajadores sanitarios</option><option value="almacen">Personal de almacén y administración</option></select>
+      {% endif %}
+      {{ txt('A quién va dirigida (nombre)', 'to_name', 'user', 'Nombre y apellido') }}
+      {{ txt('Cédula', 'to_cedula', 'badge-check', 'Ej. 8-123-4567') }}
+      <div id="dept-wrap">{{ dept('Departamento') }}</div>
+      {{ prov('Provincia o comarca', 'provincia', user.provincia) }}
+      {{ txt('Nombre de usuario', 'to_username', 'user', 'Usuario del destinatario') }}
+      {{ area('Describa brevemente el producto a prestar', 'description', 'Ej. Ventilador mecánico') }}
+      <label class="cap">Devolución estimada <span class="hint">(opcional)</span></label>
+      <div class="field"><span class="field-icon">{{ icon('calendar-clock', 'w-5') }}</span><input type="datetime-local" name="expected_return"></div>
+      <button type="submit" class="btn btn-blue btn-block btn-lg">{{ icon('send', 'w-5') }} Enviar</button>
+    </form>
+
+    {% else %}
+      {% set rows = activos if tab == 'activos' else historial %}
+      {% if not rows %}<div class="empty"><div class="circle c-gray">{{ icon('check', 'w-8') }}</div><h3>{{ 'Todo al día' if tab == 'activos' else 'Sin historial' }}</h3><p>{{ 'No hay préstamos activos.' if tab == 'activos' else 'Aún no hay préstamos devueltos o cancelados.' }}</p></div>{% endif %}
+      {% for l in rows %}
+      <div class="card loan">
+        <div class="loan-head {{ 'overdue' if l.overdue }}">
+          <span class="xs b gray">{{ 'Prestado por usted' if l.mine else 'Préstamo recibido' }}</span>
+          {% if l.status == 'devuelto' %}<span class="tag tag-green">{{ icon('check', 'w-4') }} Devuelto</span>
+          {% elif l.status == 'cancelado' %}<span class="tag tag-red">{{ icon('ban', 'w-4') }} Cancelado</span>
+          {% elif l.overdue %}<span class="tag tag-red">{{ icon('triangle-alert', 'w-4') }} Atrasado</span>
+          {% else %}<span class="tag tag-blue">{{ icon('clock', 'w-4') }} Activo</span>{% endif %}
+        </div>
+        <div class="loan-body">
+          <h3>{{ l.description }}</h3>
+          <p class="line">{{ icon('user', 'w-4') }} {% if l.mine %}Para <b>{{ l.to_name }}</b> · {{ l.to_cedula }}{% else %}De <b>{{ l.from_name }}</b> (@{{ l.from_user }}){% endif %}</p>
+          <p class="line">{{ icon('building-2', 'w-4') }} {{ l.to_departamento or 'Almacén y administración' }} · {{ l.to_provincia }}</p>
+          <p class="line">{{ icon('calendar-clock', 'w-4') }} <span class="gray">Registrado:</span> <b>{{ l.created|fmt_dt }}</b></p>
+          {% if l.expected_return %}<p class="line">{{ icon('clock', 'w-4') }} <span class="gray">Devolución:</span> <b class="{{ 'red' if l.overdue }}">{{ l.expected_return|fmt_dt }}</b></p>{% endif %}
+          {% if l.status == 'activo' and l.mine %}
+          <div class="row-gap">
+            <form method="post" action="{{ url_for('prestamo_accion', loan_id=l.id, accion='devolver') }}"><button class="btn-outline-blue">{{ icon('undo-2', 'w-5') }} Devolución</button></form>
+            <form method="post" action="{{ url_for('prestamo_accion', loan_id=l.id, accion='cancelar') }}"><button class="btn-outline-red">{{ icon('ban', 'w-5') }} Cancelar</button></form>
+          </div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const tr = document.getElementById('to-role');
+  if (tr) tr.addEventListener('change', () => {
+    const w = document.getElementById('dept-wrap'), s = w.querySelector('select');
+    w.hidden = tr.value === 'almacen'; s.required = tr.value !== 'almacen';
+  });
+</script>
+{% endblock %}

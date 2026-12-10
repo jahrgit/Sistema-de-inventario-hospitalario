@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import nav, side with context %}
+{% block title %}MediSphere · Inicio{% endblock %}
+{% block body %}
+<div class="app">
+  {{ side() }}
+  <header class="topbar">
+    <div class="topbar-title"><h1><span class="only-phone wordmark">Medi<b>Sphere</b></span><span class="only-desk">Inicio</span></h1></div>
+    <form method="post" action="{{ url_for('toggle_connection') }}">
+      <button class="pill {{ 'pill-online' if is_online else 'pill-offline' }}" title="Click para alternar estado (Demo)">
+        {% if is_online %}{{ icon('wifi', 'w-4') }}<span>Online</span>{% else %}{{ icon('wifi-off', 'w-4 pulse') }}<span>Offline</span>{% endif %}
+      </button>
+    </form>
+  </header>
+
+  <main class="main">
+    <section class="welcome">
+      <div class="hero-text">
+        <p class="small muted-blue">Bienvenido/a,</p>
+        <h2>{{ user.name }}</h2>
+        <span class="role-chip">{{ ROLES[user.role] }}</span>
+        <p class="xs muted-blue" style="margin-top:10px">{{ icon('map-pin', 'w-4') }} {{ user.provincia }}
+          {% if user.departamentos %} · {{ user.departamentos|join(' · ') }}{% endif %}</p>
+        {% if not is_online %}
+        <div class="offline-note">{{ icon('wifi-off', 'w-5') }}<p>Modo Offline activo. Los cambios se guardarán localmente y se sincronizarán al reconectar.</p></div>
+        {% endif %}
+      </div>
+      <div class="hero-stats">
+        {% for label, v in stats %}<div class="stat-tile"><b>{{ v }}</b><span>{{ label }}</span></div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="quick">
+      {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+      <h3 class="section-title">Accesos rápidos</h3>
+      <div class="grid-2">
+        {% for ep, ic, color, label in cards %}
+        <a class="card-btn" href="{{ url_for(ep) }}">
+          <div class="circle c-{{ color }}">{{ icon(ic, 'w-7') }}
+            {% if ep == 'alertas' and alerts %}<span class="count-dot">{{ alerts }}</span>{% endif %}</div>
+          <span>{{ label|safe }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+  {{ nav('inicio') }}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import txt, topbar with context %}
+{% block title %}MediSphere · Identificación{% endblock %}
+{% block body %}
+<div class="app solo">
+  {{ topbar('Identificación', to=url_for('logout'), label='Salir', with_side=False) }}
+  <main class="main pad">
+    <div class="card form">
+      <p class="small gray" style="margin-bottom:16px">Perfil: <b>{{ ROLES[user.role] }}</b> · {{ user.provincia }}</p>
+      <form method="post">
+        {% if error %}<div class="error-box">{{ icon('shield-alert', 'w-5') }}<span>{{ error }}</span></div>{% endif %}
+        {{ txt('Nombre completo', 'name', 'user', 'Ej. Laura Gómez') }}
+        {{ txt('Cédula', 'cedula', 'badge-check', 'Ej. 8-123-4567') }}
+        <button class="btn btn-blue btn-block btn-lg">Continuar</button>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar with context %}
+{% block title %}MediSphere · Auditoría{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Registro de auditoría') }}
+  <main class="main pad stack">
+    <div class="stats">{% for label, v in stats %}<div class="stat"><b>{{ v }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+    <a class="btn btn-blue btn-block btn-lg" href="{{ url_for('auditoria_pdf') }}">{{ icon('file-down', 'w-5') }} Descargar informe en PDF</a>
+    <div class="info-green">{{ icon('shield-check', 'w-5') }}<p>El registro es inalterable. El PDF incluye gráficas, el estado de cada elemento, préstamos y la trazabilidad de responsables.</p></div>
+    {% for log in logs %}
+    <div class="card log">
+      <div class="log-head" data-toggle="log-{{ loop.index }}">
+        <div class="log-ic">{{ icon('history', 'w-4') }}</div>
+        <div class="grow minw0">
+          <div class="row-between"><span class="mono xs b gray">#{{ log.id }}</span><span class="xxs gray-l">{{ log.fecha|fmt_dt }}</span></div>
+          <h3 class="trunc">{{ log.operacion }}</h3>
+          <p class="xs gray">Usuario: <b class="slate">@{{ log.usuario }}</b></p>
+        </div>
+        <span class="chev">{{ icon('chevron-down', 'w-5') }}</span>
+      </div>
+      <div class="log-detail" id="log-{{ loop.index }}" hidden>
+        <div class="json-title">{{ icon('file-json', 'w-4') }} Detalle (JSON)</div>
+        <pre class="json new">{{ log.detalle_txt }}</pre>
+      </div>
+    </div>
+    {% endfor %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar with context %}
+{% block title %}MediSphere · Mis equipos y suministros{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Mis equipos y suministros') }}
+  <main class="main pad stack lista">
+    <p class="xs gray">Asignados a: {{ user.departamentos|join(' · ') }} ({{ user.provincia }})</p>
+    {% if not items %}<div class="empty"><div class="circle c-gray">{{ icon('inbox', 'w-8') }}</div><h3>Sin asignaciones</h3><p>Aún no se han asignado equipos o suministros a su departamento.</p></div>{% endif %}
+    {% for i in items %}
+    <div class="card item {{ 'ok' if i.status == 'recibido' else 'wait' }}">
+      <div class="item-head"><span class="mono xs b gray">{{ i.code }}</span>
+        {% if i.status == 'recibido' %}<span class="tag tag-green">{{ icon('check', 'w-4') }} Confirmado</span>{% else %}<span class="tag tag-amber">{{ icon('clock', 'w-4') }} Sin confirmar</span>{% endif %}</div>
+      <div class="loan-body">
+        <h3>{{ i.med_name or i.description }}</h3>
+        {% if i.med_name %}<p class="xs gray" style="margin-bottom:8px">{{ i.description }}</p>{% endif %}
+        <p class="line">{{ icon('user', 'w-4') }} Asignado a: <b>{{ i.to_name }}</b></p>
+        <p class="line">{{ icon('building-2', 'w-4') }} <b>{{ i.departamento }}</b></p>
+        {% if i.cajas %}<p class="line">{{ icon('box', 'w-4') }} Asignado: <b>{{ i.qr_key }}</b> · {{ i.cajas }} cajas × {{ i.unidad_caja }} u</p>{% endif %}
+        {% if i.rec_qr %}<p class="line">{{ icon('qr-code', 'w-4') }} QR recibido: <b>{{ i.rec_qr }}</b> · Cajas: {{ i.rec_cajas }} · Unidad por caja: {{ i.rec_unidad }}</p>{% endif %}
+        <p class="line">{{ icon('calendar-clock', 'w-4') }} Llegada: <b>{{ i.arrival_date|fmt_d }}</b></p>
+        <p class="line">{{ icon('check', 'w-4') }} {% if i.status == 'recibido' %}Recibido por <b>{{ i.received_by_name }}</b> · {{ i.received_at|fmt_dt }}{% else %}Recepción pendiente de confirmar{% endif %}</p>
+        {% if i.status == 'pendiente' %}<a class="btn btn-blue btn-block" style="margin-top:12px" href="{{ url_for('confirmar', item_id=i.id) }}">Confirmar recepción</a>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </main>
+</div>
+{% endblock %}

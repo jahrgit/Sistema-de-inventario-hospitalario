@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es" class="{{ 'phone' if view == 'mobile' else 'desk' }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golva Technology Company</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="splash-page">
+{% if view == 'mobile' %}
+<div class="stage">
+  <div class="view-switch" style="visibility:hidden"><a>.</a></div>
+  <div class="device"><div class="notch"></div><div class="screen">{% include "_splash_inner.html" %}</div></div>
+</div>
+{% else %}{% include "_splash_inner.html" %}{% endif %}
+<script>
+function go(){ location.href = "{{ url_for('splash_done') }}" + "{{ '?next=' ~ (nxt|urlencode) if nxt else '' }}"; }
+setTimeout(go, 2000);
+</script>
+</body></html>

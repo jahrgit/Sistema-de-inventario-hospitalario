@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import topbar, txt, prov, dept, area, formerror with context %}
+{% block title %}MediSphere · Solicitar informe{% endblock %}
+{% block body %}
+<div class="app">
+  {{ topbar('Solicitar informe') }}
+  <main class="main pad">
+    <form class="card form" data-ajax action="{{ url_for('informe') }}" method="post">
+      {{ formerror() }}
+      {{ txt('A quién va dirigida (nombre)', 'to_name', 'user', 'Nombre y apellido') }}
+      {{ txt('Nombre de usuario', 'to_username', 'user', 'Usuario del destinatario') }}
+      {{ prov('Provincia o comarca', 'provincia', user.provincia) }}
+      {{ dept('Departamento') }}
+      {{ area('Breve descripción del informe que solicita', 'description', 'Ej. Consumo mensual de medicamentos') }}
+      <button type="submit" class="btn btn-blue btn-block btn-lg">{{ icon('send', 'w-5') }} Enviar</button>
+    </form>
+  </main>
+</div>
+{% endblock %}
