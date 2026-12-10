@@ -19,7 +19,11 @@ Sistema centralizado de inventario hospitalario (Python + Flask). Se abre en el 
 
    (si PowerShell lo bloquea: `Set-ExecutionPolicy -Scope Process Bypass`)
 
-   Mac / Linux:
+   Mac y Linux:
+
+fffffffffffffffffffff
+
+
 
        python3 -m venv venv
        source venv/bin/activate
@@ -56,7 +60,7 @@ Los 4 códigos QR de la demo (Q1–Q4) se escanean con la cámara (también se p
 | Q3 | 1 | 100 |
 | Q4 | 1 | 1 |
 
-- **Almacén → Asignar mercancía:** al escanear, la información se agrega sola al registro, a las alertas, a los informes, al PDF y a la auditoría.
+- **Alma cenan → Asignar mercancía:** al escanear, la información se agrega sola al registro, a las alertas, a los informes, al PDF y a la auditoría.
 - **Salud → Confirmar recepción:** al escanear cualquiera de los 4 QR se guarda como *Recibido* con sus cajas/unidades, y aparece en los informes (incluido el que se envía a almacén desde Alertas → Informes → *Enviar informe a almacén*).
 - **Almacén → Administración de usuarios:** crear, bloquear/activar y eliminar usuarios; tabla de permisos por perfil.
 - **Almacén → Integración Sistema Nacional de Salud:** simulación de API REST (`/api/sns/v1/estado`, `/api/sns/v1/inventario`, clave `GOLVA-DEMO-KEY`); sincroniza el inventario, devuelve un folio y guarda el historial (en cola si está sin conexión).
